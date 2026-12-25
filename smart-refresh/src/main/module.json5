@@ -1,0 +1,11 @@
+{
+  "module": {
+    "name": "smart_refresh",
+    "type": "har",
+    "deviceTypes": [
+      "phone",
+      "tablet",
+      "2in1"
+    ]
+  }
+}
