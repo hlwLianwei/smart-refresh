@@ -64,6 +64,10 @@ export struct SmartRefreshLayout {
 
   aboutToAppear(): void {
     this.rebuildCore();
+    // Route page-side edge reports into the gesture core
+    this.controller.edgeReporter = (atTop: boolean, atBottom: boolean) => {
+      this.edge.update(atTop, atBottom);
+    };
     // Wire controller -> core
     this.controller.stateHandler = (state: SmartRefreshState, _motion: number, _success: boolean) => {
       this.core?.finish(state);

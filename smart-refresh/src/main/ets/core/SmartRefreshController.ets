@@ -17,6 +17,20 @@ export class SmartRefreshController {
   /** No more data flag (footer shows "no more" and load gesture disabled) */
   noMoreData: boolean = false;
 
+  /** Wired by SmartRefreshLayout at attach: routes edge reports into the layout */
+  edgeReporter: ((atTop: boolean, atBottom: boolean) => void) | null = null;
+
+  /**
+   * Page-facing: report the scroll edges of the wrapped content
+   * (top = can pull down, bottom = can pull up). In mixed use, forward the
+   * inner list edges here so the outer layout gates its gestures correctly.
+   */
+  reportEdge(atTop: boolean, atBottom: boolean): void {
+    if (this.edgeReporter != null) {
+      this.edgeReporter(atTop, atBottom);
+    }
+  }
+
   /**
    * Finish refreshing. Header closes.
    * @param success reserved for header display of result state

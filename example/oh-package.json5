@@ -1,0 +1,16 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "smart-refresh-example",
+  "version": "1.0.0",
+  "description": "Demo project for @lenway/smart-refresh covering all three usage scenarios.",
+  "main": "",
+  "author": "hlwLianwei",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@lenway/smart-refresh": "file:../smart-refresh"
+  },
+  "devDependencies": {
+    "@ohos/hypium": "1.0.6"
+  },
+  "dynamicDependencies": {}
+}

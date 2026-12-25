@@ -96,6 +96,13 @@ export struct RecyclerView {
   onItemLongClick: (item: object, index: number) => void = (_item: object, _index: number) => {};
   onRefresh: () => void = () => {};
   onLoadMore: () => void = () => {};
+  /**
+   * Edge change callback: forward into SmartRefreshController.reportEdge()
+   * when embedded in a SmartRefreshLayout (mixed use scenario), so the outer
+   * layout knows when the inner list is at top/bottom.
+   */
+  onEdgeChanged: (atTop: boolean, atBottom: boolean) => void =
+    (_atTop: boolean, _atBottom: boolean) => {};
   /** Scroller passthrough for host scroll control */
   scroller: Scroller = new Scroller();
 
@@ -112,6 +119,9 @@ export struct RecyclerView {
   private edge: ScrollEdgeState = new ScrollEdgeState();
   private core: SmartRefreshCore | null = null;
   private touchId: number = 0;
+  /** scroll lifecycle flags for accurate top-edge detection */
+  private isListScrolling: boolean = false;
+  private listStartIndex: number = 0;
   private dataListener: (change: DataChange) => void = (_change: DataChange) => {
     this.updateEmpty();
   };
@@ -187,9 +197,13 @@ export struct RecyclerView {
     this.isEmpty = this.itemCount() === 0;
   }
 
-  /** Edge reporting for built-in gesture core */
+  /** Edge reporting for built-in gesture core + host notification */
   reportEdge(atTop: boolean, atBottom: boolean): void {
+    const changed: boolean = this.edge.atTop !== atTop || this.edge.atBottom !== atBottom;
     this.edge.update(atTop, atBottom);
+    if (changed) {
+      this.onEdgeChanged(atTop, atBottom);
+    }
   }
 
   /** Touch pipeline feeding built-in gesture core */
@@ -354,8 +368,24 @@ export struct RecyclerView {
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
     .divider(this.linearDivider())
+    .edgeEffect(EdgeEffect.None)
+    .onScrollIndex((start: number, _end: number, _center: number) => {
+      if (start <= 0 && !this.isListScrolling) {
+        this.reportEdge(true, false);
+      } else if (this.isListScrolling) {
+        this.reportEdge(false, this.edge.atBottom);
+      }
+    })
     .onReachStart(() => {
+      this.isListScrolling = false;
       this.reportEdge(true, this.edge.atBottom);
+    })
+    .onScrollStart(() => {
+      this.isListScrolling = true;
+    })
+    .onScrollStop(() => {
+      this.isListScrolling = false;
+      this.reportEdge(this.listStartIndex <= 0, this.edge.atBottom);
     })
     .onReachEnd(() => {
       this.reportEdge(this.edge.atTop, true);
@@ -395,9 +425,25 @@ export struct RecyclerView {
     .columnsGap(this.decorationSpace())
     .rowsGap(this.decorationSpace())
     .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
+    .edgeEffect(EdgeEffect.None)
+    .onScrollIndex((start: number, _end: number) => {
+      this.listStartIndex = start;
+      if (start <= 0 && !this.isListScrolling) {
+        this.reportEdge(true, false);
+      } else if (this.isListScrolling) {
+        this.reportEdge(false, this.edge.atBottom);
+      }
+    })
     .onReachStart(() => {
+      this.isListScrolling = false;
       this.reportEdge(true, this.edge.atBottom);
+    })
+    .onScrollStart(() => {
+      this.isListScrolling = true;
+    })
+    .onScrollStop(() => {
+      this.isListScrolling = false;
+      this.reportEdge(this.listStartIndex <= 0, this.edge.atBottom);
     })
     .onReachEnd(() => {
       this.reportEdge(this.edge.atTop, true);
@@ -436,9 +482,25 @@ export struct RecyclerView {
     .columnsTemplate(this.gridColumns())
     .columnsGap(this.decorationSpace())
     .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
+    .edgeEffect(EdgeEffect.None)
+    .onScrollIndex((start: number, _end: number) => {
+      this.listStartIndex = start;
+      if (start <= 0 && !this.isListScrolling) {
+        this.reportEdge(true, false);
+      } else if (this.isListScrolling) {
+        this.reportEdge(false, this.edge.atBottom);
+      }
+    })
     .onReachStart(() => {
+      this.isListScrolling = false;
       this.reportEdge(true, this.edge.atBottom);
+    })
+    .onScrollStart(() => {
+      this.isListScrolling = true;
+    })
+    .onScrollStop(() => {
+      this.isListScrolling = false;
+      this.reportEdge(this.listStartIndex <= 0, this.edge.atBottom);
     })
     .onReachEnd(() => {
       this.reportEdge(this.edge.atTop, true);
