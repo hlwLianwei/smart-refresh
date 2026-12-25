@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "description": "SmartRefreshLayout and RecyclerView components for HarmonyOS ArkUI. Fixed-content pull-to-refresh (content never moves while refreshing), no scroll conflicts with Scroll/List/Grid/WaterFlow in vertical, horizontal and diagonal gestures. Full-featured port of Android SmartRefreshLayout API and RecyclerView adapter patterns.",
   "main": "Index.ets",
-  "author": "hlwLianwei",
+  "author": {
+    "name": "hlwLianwei",
+    "email": "hlwLianwei@users.noreply.github.com",
+    "url": "https://github.com/hlwLianwei"
+  },
   "license": "Apache-2.0",
   "homepage": "https://github.com/hlwLianwei/smart-refresh",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/hlwLianwei/smart-refresh"
-  },
+  "repository": "https://github.com/hlwLianwei/smart-refresh",
   "keywords": [
     "refresh",
     "pulltorefresh",

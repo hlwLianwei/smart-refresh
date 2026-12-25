@@ -38,3 +38,8 @@ oh-package-lock.json5
 
 # hvigor generated
 **/BuildProfile.ets
+
+# published docs are build artifacts, synced from repo root by scripts/sync-docs
+/smart-refresh/README.md
+/smart-refresh/CHANGELOG.md
+/smart-refresh/LICENSE
